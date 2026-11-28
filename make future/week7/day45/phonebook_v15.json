@@ -1,0 +1,9 @@
+{
+  "contacts": [
+    {
+      "name": "Alice",
+      "phone": "111"
+    }
+  ],
+  "version": 1
+}
