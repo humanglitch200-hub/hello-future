@@ -2,7 +2,7 @@ import os
 import json
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_FILE = os.path.join(BASE_DIR, "phonebook_v17.json")
+DATA_FILE = os.path.join(BASE_DIR, "phonebook.json")
 FIELDS = ["name", "phone"]
 
 def is_valid_row(row, required_fields):
@@ -132,7 +132,7 @@ class Phonebook:
         result = []
         keyword = keyword.lower()
         for c in self.contacts:
-            if keyword in c['name'] or keyword in c['phone']:
+            if keyword in c['name'].lower() or keyword in c['phone']:
                 result.append(c)
         return result
 
