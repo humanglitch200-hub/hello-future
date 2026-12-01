@@ -50,15 +50,46 @@ class Phonebook:
         try:
             with open(self.filename, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                if isinstance(data, list):
-                    self.contacts = data
-                else: 
-                    self.contacts = data.get("contacts", [])
+        
+        
         except FileNotFoundError:
             self.contacts = []
-        except json.JSONDecodeError as e:
-            print(f"warning: {e}")
+            return 
+
+        except json.JSONDecodeError:
             self.contacts = []
+            return 
+
+        except OSError as e:
+            print(f" load failed: {e}")
+            self.contacts = []
+            return 
+
+        # 1. extract the list from the wrapper (or legacy bare list)
+        if isinstance(data, list):
+            raw_contacts = data
+        elif isinstance(data, dict):
+            raw_contacts = data.get("contacts", [])
+        else:
+            print("load failed: unexpected JSON structure")
+            self.contacts = []
+            return 
+        
+        # 2. the extracted value must actually be a list
+        if not isinstance(raw_contacts, list):
+            print("load failed: contacts is not a list")
+            self.contacts = []
+            return 
+        
+        #3. validate + clean every row; skip bad rows
+        valid = []
+        for row in raw_contacts:
+            ok, reason = is_valid_row(row, FIELDS)
+            if ok :
+                valid.append(clean_row(row, FIELDS))
+            else:
+                print(f"skipped bad row: {reason}")
+        self.contacts = valid
 
     def save(self):
         payload = {"version": 1, "contacts": self.contacts}
